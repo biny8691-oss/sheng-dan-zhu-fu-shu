@@ -81,7 +81,7 @@
         position: absolute; width: 52px; height: 62px; margin: -6px 0 0 -26px;
         background: none; border: 0; padding: 0;
         display: flex; flex-direction: column; align-items: center;
-        filter: drop-shadow(0 4px 6px rgba(20, 8, 16, .45));
+        filter: drop-shadow(0 4px 6px rgba(20, 8, 16, .45)) drop-shadow(0 0 7px rgba(255, 217, 122, .35));
         min-height: 44px;
       }
       .orn .sway {
@@ -111,56 +111,45 @@
         display: inline-block; background: #5d3a1c; color: #ffe9bd; border-radius: 999px;
         padding: 1px 10px; font-size: 12.5px; margin-top: 2px;
       }
-      .self-btn {
-        position: absolute; top: 34.5%; right: 10px; z-index: 4;
-        background: #fff6e0; color: #8a5a17; border: 1.5px solid #eec987;
-        border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 700;
-        box-shadow: 0 5px 12px rgba(0,0,0,.28); min-height: 38px;
-      }
-      .self-btn:active { transform: scale(.97); }
       .snow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
       .snow i {
         position: absolute; top: -12px; border-radius: 50%;
         background: rgba(255,255,255,.85); animation: fall linear infinite;
       }
-      @keyframes fall { to { transform: translateY(115vh) translateX(18px); } }
+      @keyframes fall {
+        0% { transform: translate(0, -4vh); }
+        50% { transform: translate(14px, 55vh); }
+        100% { transform: translate(-6px, 115vh); }
+      }
+      .tw { animation: twinkle 1.9s ease-in-out infinite; }
+      .tw2 { animation-delay: .65s; }
+      .tw3 { animation-delay: 1.25s; }
+      @keyframes twinkle { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+      .star-glow { animation: starPulse 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      @keyframes starPulse { 0%,100% { opacity: .75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.14); } }
+      .star-core { animation: starPulse 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .flame { animation: flicker 1.15s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+      .flame2 { animation-delay: .4s; }
+      @keyframes flicker { 0%,100% { transform: scaleY(1) skewX(0deg); } 35% { transform: scaleY(1.07) skewX(-1.6deg); } 70% { transform: scaleY(.94) skewX(1.4deg); } }
+      .warm-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 1;
+        background: radial-gradient(ellipse 90% 70% at 50% 42%, rgba(255,205,120,.14), rgba(0,0,0,0) 55%),
+                    radial-gradient(ellipse 120% 100% at 50% 50%, rgba(0,0,0,0) 62%, rgba(24,8,20,.38) 100%); }
 
       /* ---------- actions ---------- */
-      .actions { display: flex; gap: 12px; margin-top: 18px; }
+      .actions { margin-top: 20px; text-align: center; }
       .btn {
-        flex: 1; border: 0; border-radius: 999px; min-height: 56px;
-        font-size: 17px; font-weight: 800; letter-spacing: .02em;
+        width: 100%; border: 0; border-radius: 999px; min-height: 62px;
+        font-size: 19px; font-weight: 800; letter-spacing: .04em;
         display: inline-flex; align-items: center; justify-content: center; gap: 8px;
         transition: transform .12s ease;
       }
       .btn:active { transform: scale(.98); }
-      .btn-white { background: var(--paper); color: #33507e; box-shadow: 0 8px 20px rgba(0,0,0,.3); }
-      .btn-red { background: linear-gradient(180deg, #e2573f, var(--red-deep)); color: #fff; box-shadow: 0 8px 22px rgba(185, 58, 40, .45); }
-      .btn-ghost {
-        background: transparent; color: var(--ink-soft); border: 1px solid var(--line);
-        min-height: 44px; font-size: 14.5px; font-weight: 600; width: 100%; margin-top: 12px;
+      .btn-red {
+        background: linear-gradient(180deg, #e8604a, var(--red-deep)); color: #fff;
+        box-shadow: 0 10px 26px rgba(185, 58, 40, .5), inset 0 1px 0 rgba(255,255,255,.35);
       }
+      .open-note { margin: 12px 0 0; font-size: 14px; color: var(--ink-soft); letter-spacing: .03em; }
 
-      /* ---------- how it works ---------- */
-      .how {
-        margin-top: 22px; border: 1px solid var(--line); border-radius: 18px;
-        background: var(--card); padding: 16px 18px 8px; backdrop-filter: blur(3px);
-      }
-      .how h2 { font-size: 16px; margin: 0 0 10px; color: var(--gold); letter-spacing: .04em; }
-      .how ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
-      .how li {
-        counter-increment: step; position: relative; padding: 0 0 12px 38px;
-        font-size: 14.5px; line-height: 1.65; color: var(--ink-soft);
-      }
-      .how li::before {
-        content: counter(step); position: absolute; left: 0; top: 1px;
-        width: 26px; height: 26px; border-radius: 50%;
-        background: rgba(255, 217, 122, .16); border: 1px solid rgba(255, 217, 122, .5);
-        color: var(--gold); font-size: 13.5px; font-weight: 700;
-        display: flex; align-items: center; justify-content: center;
-      }
-      .how li b { color: var(--ink); }
-      .how p.note { font-size: 13px; color: var(--ink-dim); line-height: 1.7; margin: 2px 0 12px; }
       footer { text-align: center; font-size: 12.5px; color: var(--ink-dim); margin-top: 18px; line-height: 1.7; }
 
       /* ---------- sheets ---------- */
@@ -235,7 +224,7 @@
       }
       .toast.on { opacity: 1; transform: translate(-50%, 0); }
       @media (prefers-reduced-motion: reduce) {
-        .orn .sway { animation: none; }
+        .orn .sway, .tw, .star-glow, .star-core, .flame { animation: none; }
         .snow i { animation: none; display: none; }
         .sheet, .mask, .toast { transition: none; }
       }
@@ -272,6 +261,15 @@
             <pattern id="diamonds" width="34" height="34" patternUnits="userSpaceOnUse">
               <path d="M17 6 L26 17 L17 28 L8 17 Z" fill="rgba(255,255,255,.045)"/>
             </pattern>
+            <linearGradient id="treeA" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7fc7a8"/><stop offset="1" stop-color="#4d9a7c"/>
+            </linearGradient>
+            <linearGradient id="treeB" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#6fbb9a"/><stop offset="1" stop-color="#3f8a6d"/>
+            </linearGradient>
+            <linearGradient id="treeC" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5fae8c"/><stop offset="1" stop-color="#357a5f"/>
+            </linearGradient>
             <pattern id="bricks" width="46" height="24" patternUnits="userSpaceOnUse">
               <rect width="46" height="24" fill="#8a4a38"/>
               <path d="M0 12 H46 M23 0 V12 M0 12 V24 M46 12 V24" stroke="#6f3828" stroke-width="2.4"/>
@@ -289,7 +287,7 @@
           <!-- garland -->
           <path d="M-6 14 Q 100 44 200 16 Q 300 -8 406 20" fill="none" stroke="#2f6b4f" stroke-width="7" stroke-linecap="round"/>
           <g fill="#ffd76e">
-            <circle cx="52" cy="26" r="3"/><circle cx="118" cy="28" r="3"/><circle cx="186" cy="16" r="3"/>
+            <circle class="tw" cx="52" cy="26" r="3"/><circle cx="118" cy="28" r="3"/><circle cx="186" cy="16" r="3"/>
             <circle cx="256" cy="10" r="3"/><circle cx="322" cy="8" r="3"/><circle cx="376" cy="16" r="3"/>
           </g>
           <g fill="#c93b2a"><path d="M196 12 l-11 -8 v13 z M196 12 l11 -8 v13 z"/><circle cx="196" cy="12" r="3.4"/></g>
@@ -337,8 +335,8 @@
             </g>
             <path d="M332 392 v-66 a30 30 0 0 1 60 0 v66z" fill="#4a2417"/>
             <ellipse cx="362" cy="356" rx="46" ry="42" fill="url(#fireglow)"/>
-            <path d="M344 388 q2 -22 10 -32 q1 10 6 13 q3 -16 9 -25 q11 15 9 30 q6 -6 8 -12 q6 14 2 26z" fill="#f08a2e"/>
-            <path d="M352 388 q1 -13 6 -20 q2 7 5 9 q2 -9 5 -13 q7 10 4 20 q-8 6 -20 4z" fill="#ffc94d"/>
+            <path class="flame" d="M344 388 q2 -22 10 -32 q1 10 6 13 q3 -16 9 -25 q11 15 9 30 q6 -6 8 -12 q6 14 2 26z" fill="#f08a2e"/>
+            <path class="flame flame2" d="M352 388 q1 -13 6 -20 q2 7 5 9 q2 -9 5 -13 q7 10 4 20 q-8 6 -20 4z" fill="#ffc94d"/>
             <rect x="338" y="386" width="48" height="6" rx="3" fill="#5d3620"/>
             <!-- wreath -->
             <g>
@@ -375,32 +373,65 @@
             <path d="M168 428 h64 l-6 -26 h-52z" fill="#a06a3c"/>
             <path d="M168 412 h64 M171 424 h58" stroke="#7d4f27" stroke-width="3"/>
             <rect x="192" y="382" width="16" height="22" fill="#7d4f27"/>
-            <path d="M200 118 L252 196 Q226 210 200 196 Q174 210 148 196 Z" fill="#a8d5c6"/>
-            <path d="M200 160 L282 252 Q240 272 200 254 Q160 272 118 252 Z" fill="#9ccdbb"/>
-            <path d="M200 216 L312 318 Q252 344 200 320 Q148 344 88 318 Z" fill="#a8d5c6"/>
-            <path d="M200 282 L338 388 Q262 416 200 388 Q138 416 62 388 Z" fill="#93c7b2"/>
-            <path d="M200 118 L252 196 Q226 210 200 196 Q174 210 148 196 Z" fill="rgba(255,255,255,.14)"/>
-            <path d="M200 282 L338 388 Q262 416 200 388 Q138 416 62 388 Z" fill="rgba(255,255,255,.1)"/>
-            <g fill="#ffffff" opacity=".5">
-              <ellipse cx="182" cy="180" rx="9" ry="3.4"/><ellipse cx="222" cy="238" rx="11" ry="4"/>
-              <ellipse cx="164" cy="300" rx="12" ry="4.4"/><ellipse cx="248" cy="330" rx="12" ry="4.4"/>
-              <ellipse cx="150" cy="366" rx="13" ry="4.6"/><ellipse cx="216" cy="150" rx="7" ry="2.8"/>
+            <!-- lush layered foliage with scalloped branch edges -->
+            <path d="M200 104 C214 132 232 156 250 182 Q236 194 222 186 Q210 198 200 188 Q190 198 178 186 Q164 194 150 182 C168 156 186 132 200 104 Z" fill="url(#treeA)"/>
+            <path d="M200 142 C222 176 250 206 276 234 Q258 248 242 238 Q228 252 214 240 Q200 252 186 240 Q172 252 158 238 Q142 248 124 234 C150 206 178 176 200 142 Z" fill="url(#treeB)"/>
+            <path d="M200 188 C230 228 268 262 304 294 Q282 310 262 298 Q246 314 228 300 Q212 316 200 302 Q188 316 172 300 Q154 314 138 298 Q118 310 96 294 C132 262 170 228 200 188 Z" fill="url(#treeA)"/>
+            <path d="M200 240 C238 286 286 326 332 360 Q306 378 284 364 Q266 382 246 366 Q228 384 212 368 Q200 382 188 368 Q172 384 154 366 Q134 382 116 364 Q94 378 68 360 C114 326 162 286 200 240 Z" fill="url(#treeC)"/>
+            <path d="M200 300 C232 338 272 368 312 394 Q288 408 268 396 Q250 410 234 398 Q216 412 200 398 Q184 412 166 398 Q150 410 132 396 Q112 408 88 394 C128 368 168 338 200 300 Z" fill="url(#treeB)"/>
+            <!-- branch shading + needle strokes -->
+            <g fill="none" stroke="rgba(24,80,58,.35)" stroke-width="2.4" stroke-linecap="round">
+              <path d="M172 176 q10 8 22 6 M208 176 q12 2 22 -6"/>
+              <path d="M146 230 q14 10 30 8 M224 238 q16 2 30 -8"/>
+              <path d="M122 292 q18 12 38 10 M240 302 q20 2 38 -10"/>
+              <path d="M96 356 q22 14 46 12 M258 368 q24 2 46 -12"/>
+              <path d="M182 140 q6 10 4 20 M218 140 q-6 10 -4 20"/>
+              <path d="M168 262 q8 12 6 24 M232 262 q-8 12 -6 24"/>
             </g>
-            <g fill="#ffe9a8">
-              <circle cx="176" cy="206" r="2.6"/><circle cx="228" cy="196" r="2.2"/><circle cx="152" cy="262" r="2.6"/>
-              <circle cx="200" cy="244" r="2.2"/><circle cx="252" cy="268" r="2.6"/><circle cx="128" cy="322" r="2.6"/>
-              <circle cx="186" cy="306" r="2.2"/><circle cx="238" cy="312" r="2.4"/><circle cx="282" cy="330" r="2.6"/>
-              <circle cx="104" cy="380" r="2.6"/><circle cx="168" cy="372" r="2.2"/><circle cx="228" cy="380" r="2.6"/>
-              <circle cx="292" cy="382" r="2.4"/><circle cx="140" cy="398" r="2.2"/><circle cx="262" cy="402" r="2.2"/>
+            <g fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2.2" stroke-linecap="round">
+              <path d="M200 112 C188 136 172 158 158 178 M200 150 C182 182 158 210 136 230"/>
+              <path d="M200 198 C176 234 144 264 112 290 M200 252 C168 292 128 328 88 356"/>
             </g>
-            <g fill="#ffd76e" opacity=".35">
-              <circle cx="176" cy="206" r="6"/><circle cx="252" cy="268" r="6"/><circle cx="128" cy="322" r="6"/>
-              <circle cx="282" cy="330" r="6"/><circle cx="104" cy="380" r="6"/><circle cx="228" cy="380" r="6"/>
+            <!-- snow dusting on branches -->
+            <g fill="#ffffff" opacity=".55">
+              <ellipse cx="180" cy="172" rx="10" ry="3.4"/><ellipse cx="224" cy="226" rx="12" ry="4"/>
+              <ellipse cx="158" cy="286" rx="13" ry="4.4"/><ellipse cx="252" cy="318" rx="13" ry="4.4"/>
+              <ellipse cx="140" cy="352" rx="14" ry="4.6"/><ellipse cx="216" cy="138" rx="8" ry="2.8"/>
+              <ellipse cx="238" cy="384" rx="12" ry="4"/><ellipse cx="168" cy="392" rx="11" ry="3.8"/>
+            </g>
+            <!-- gold garland swags -->
+            <g fill="none" stroke="#f2b544" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 7">
+              <path d="M158 178 Q200 204 242 178"/>
+              <path d="M132 238 Q200 272 268 238"/>
+              <path d="M104 302 Q200 344 296 302"/>
+              <path d="M80 364 Q200 410 320 364"/>
+            </g>
+            <g fill="none" stroke="#d84a35" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.1 8" opacity=".85">
+              <path d="M146 206 Q200 234 254 206"/>
+              <path d="M118 272 Q200 310 282 272"/>
+              <path d="M92 334 Q200 380 308 334"/>
+            </g>
+            <!-- twinkling coloured lights -->
+            <g>
+              <circle class="tw" cx="182" cy="158" r="4.3" fill="#ffd76e"/><circle class="tw tw2" cx="220" cy="166" r="3.9" fill="#ff8a7a"/>
+              <circle class="tw tw3" cx="200" cy="196" r="4.1" fill="#9ad1ff"/><circle class="tw tw2" cx="162" cy="216" r="4.3" fill="#ffd76e"/>
+              <circle class="tw" cx="240" cy="220" r="4.1" fill="#ffb3d9"/><circle class="tw tw3" cx="188" cy="246" r="3.9" fill="#ff8a7a"/>
+              <circle class="tw tw2" cx="222" cy="252" r="4.3" fill="#ffd76e"/><circle class="tw" cx="140" cy="278" r="4.1" fill="#9ad1ff"/>
+              <circle class="tw tw3" cx="266" cy="282" r="4.3" fill="#ffd76e"/><circle class="tw tw2" cx="176" cy="300" r="3.9" fill="#ffb3d9"/>
+              <circle class="tw" cx="232" cy="306" r="4.1" fill="#ff8a7a"/><circle class="tw tw3" cx="118" cy="336" r="4.3" fill="#ffd76e"/>
+              <circle class="tw tw2" cx="290" cy="340" r="4.1" fill="#9ad1ff"/><circle class="tw" cx="158" cy="348" r="3.9" fill="#ff8a7a"/>
+              <circle class="tw tw3" cx="206" cy="356" r="4.3" fill="#ffd76e"/><circle class="tw tw2" cx="252" cy="362" r="3.9" fill="#ffb3d9"/>
+              <circle class="tw" cx="132" cy="386" r="4.1" fill="#9ad1ff"/><circle class="tw tw3" cx="272" cy="390" r="4.1" fill="#ffd76e"/>
+            </g>
+            <g fill="#ffd76e" opacity=".3">
+              <circle class="tw" cx="182" cy="158" r="8"/><circle class="tw tw2" cx="222" cy="252" r="8"/>
+              <circle class="tw tw3" cx="266" cy="282" r="8"/><circle class="tw" cx="118" cy="336" r="8"/>
+              <circle class="tw tw3" cx="206" cy="356" r="8"/><circle class="tw tw2" cx="290" cy="340" r="8"/>
             </g>
             <!-- star -->
-            <circle cx="200" cy="106" r="46" fill="url(#starglow)"/>
-            <path d="M200 76 l7.4 19.4 20.8.8 -16.3 12.9 5.4 20.1 -17.3 -11.6 -17.3 11.6 5.4 -20.1 -16.3 -12.9 20.8 -.8z" fill="#ffcf4d" stroke="#f2a93b" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M200 88 l4 10.6 11.4.5 -8.9 7 3 11 -9.5 -6.3 -9.5 6.3 3 -11 -8.9 -7 11.4 -.5z" fill="#ffeeb0"/>
+            <circle class="star-glow" cx="200" cy="100" r="52" fill="url(#starglow)"/>
+            <path class="star-core" d="M200 70 l7.4 19.4 20.8.8 -16.3 12.9 5.4 20.1 -17.3 -11.6 -17.3 11.6 5.4 -20.1 -16.3 -12.9 20.8 -.8z" fill="#ffcf4d" stroke="#f2a93b" stroke-width="2" stroke-linejoin="round"/>
+            <path class="star-core" d="M200 82 l4 10.6 11.4.5 -8.9 7 3 11 -9.5 -6.3 -9.5 6.3 3 -11 -8.9 -7 11.4 -.5z" fill="#ffeeb0"/>
           </g>
 
           <!-- gifts -->
@@ -426,30 +457,18 @@
           </g>
         </svg>
 
+        <div class="warm-vignette" aria-hidden="true"></div>
         <div class="snow" id="snow" aria-hidden="true"></div>
         <div class="orn-layer" id="ornLayer"></div>
-        <button class="self-btn" id="selfBtn" type="button">+ 写给自己</button>
         <div class="sign" aria-live="polite">圣诞祝福树<br /><span class="cnt">收到 <b id="cntNum">0</b> 个祝福</span></div>
       </div>
 
       <div class="actions">
-        <button class="btn btn-white" id="writeBtn" type="button">给朋友送祝福</button>
-        <button class="btn btn-red" id="inviteBtn" type="button">邀请朋友来挂祝福</button>
+        <button class="btn btn-red" id="writeBtn" type="button">写祝福，挂上树</button>
+        <p class="open-note">平安夜 12 月 24 日 20:00 拆开</p>
       </div>
-      <button class="btn btn-ghost" id="importBtn" type="button">我有一条祝福链接，粘贴进来挂上树</button>
 
-      <section class="how">
-        <h2>这棵树怎么玩</h2>
-        <ol>
-          <li><b>朋友打开的是同一个页面。</b>把这个页面发给朋友，他们看到的就是这棵一模一样的树。</li>
-          <li><b>朋友点「给朋友送祝福」</b>写下名字和祝福，选个挂件，再点「挂到树上」就完成了，不用再发链接回来。</li>
-          <li><b>祝福会存在云端，自动挂上这棵树。</b>你换手机、换浏览器打开也能看到挂件和数量。时间没到之前，只看得见挂件和数量，看不到内容。</li>
-          <li><b>12 月 24 日晚上 8 点一到</b>，点任意挂件就能拆开读祝福了。</li>
-        </ol>
-        <p class="note">小提醒：祝福存在云端，12 月 24 日 20:00 之前只能看到挂件和数量，看不到内容。这个链接只发给朋友就好，别公开发到网上。</p>
-      </section>
-
-      <footer>拆开时间：2026 年 12 月 24 日 20:00（北京时间）<br />愿你的平安夜，被祝福挂满。</footer>
+      <footer>愿你的平安夜，被祝福挂满。</footer>
     </div>
 
     <!-- write sheet -->
@@ -457,7 +476,7 @@
     <div class="sheet" id="writeSheet" role="dialog" aria-modal="true" aria-labelledby="writeTitle">
       <div class="grab"></div>
       <h3 id="writeTitle">写一条祝福</h3>
-      <p class="sub" id="writeSub">写完点「挂到树上」就完成了，祝福会存在云端、自动挂上这棵树。平安夜 20:00 之前，谁都看不到内容。</p>
+      <p class="sub" id="writeSub">写下名字和祝福，挑个挂件，点「挂到树上」就完成了。平安夜 20:00 之前，谁都看不到内容。</p>
       <div class="field">
         <label for="wName">你的名字 / 昵称</label>
         <input type="text" id="wName" maxlength="12" placeholder="比如：小葱" autocomplete="off" />
@@ -477,27 +496,11 @@
       </div>
       <div class="linkbox" id="linkBox">
         <div class="lk" id="linkText"></div>
-        <p id="linkBoxNote">云端没存上，先别关页面：把这条备用链接发给树的主人，她点开或粘贴导入就能挂上树，祝福不会丢。链接里就藏着这条祝福，别发错人哦。</p>
+        <p id="linkBoxNote">云端没存上，先别关页面：把这条备用链接发给树的主人，她点开就能挂上树，祝福不会丢。链接里就藏着这条祝福，别发错人哦。</p>
         <div class="row">
           <button class="sbtn sbtn-red" id="copyBtn" type="button">复制链接</button>
           <button class="sbtn sbtn-plain" id="writeDoneBtn" type="button">完成</button>
         </div>
-      </div>
-    </div>
-
-    <!-- import sheet -->
-    <div class="sheet" id="importSheet" role="dialog" aria-modal="true" aria-labelledby="importTitle">
-      <div class="grab"></div>
-      <h3 id="importTitle">挂上朋友的祝福</h3>
-      <p class="sub">把以前朋友发给你的祝福链接粘贴到这里，就能挂上树并同步到云端。直接点开那条链接也会自动挂上，这儿是备用入口。</p>
-      <div class="field">
-        <label for="impText">祝福链接</label>
-        <textarea id="impText" rows="3" placeholder="把整条链接粘贴进来"></textarea>
-      </div>
-      <p class="err" id="importErr"></p>
-      <div class="row">
-        <button class="sbtn sbtn-plain" id="importCancelBtn" type="button">取消</button>
-        <button class="sbtn sbtn-red" id="importGoBtn" type="button">挂上树</button>
       </div>
     </div>
 
@@ -510,18 +513,6 @@
       </div>
     </div>
 
-    <!-- invite sheet -->
-    <div class="sheet" id="inviteSheet" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
-      <div class="grab"></div>
-      <h3 id="inviteTitle">邀请朋友来挂祝福</h3>
-      <p class="sub">把这个页面分享给朋友（用页面右上角的分享就行），然后把下面这段话发给他们：</p>
-      <div class="lk" style="background:#fdf3df;border:1.5px dashed #dfae54;border-radius:12px;padding:11px 12px;font-size:14px;line-height:1.7;color:#7a5a1e;" id="inviteText">我种了一棵圣诞祝福树🎄 打开我发你的这个页面，点「给朋友送祝福」，写下名字和祝福、挑个挂件，再点「挂到树上」就完成了，不用再发链接回来。平安夜 12 月 24 日晚上 8 点我才拆得开，先保密哦。</div>
-      <div class="row" style="margin-top:14px;">
-        <button class="sbtn sbtn-plain" id="inviteCloseBtn" type="button">关闭</button>
-        <button class="sbtn sbtn-red" id="inviteCopyBtn" type="button">复制这段话</button>
-      </div>
-    </div>
-
     <div class="toast" id="toast" role="status"></div>
 
     <script>
@@ -530,14 +521,13 @@
         var UNLOCK = Date.UTC(2026, 11, 24, 12, 0, 0); // 2026-12-24 20:00 北京时间
         var STYLES = ["snow", "bell", "gift", "star", "sock", "ball"];
         var SLOTS = [
-          [50, 36], [41, 43], [59, 43], [35, 51], [50, 50], [65, 51],
-          [29, 60], [43, 59], [57, 59], [71, 60], [24, 69], [38, 68],
-          [52, 69], [66, 68], [77, 66], [31, 77], [46, 78], [61, 77],
-          [73, 75], [40, 85], [56, 85], [68, 83]
+          [50, 32], [42, 39], [58, 39], [36, 47], [50, 46], [64, 47],
+          [30, 55], [43, 54], [57, 54], [70, 55], [26, 63], [38, 62],
+          [50, 63], [62, 62], [74, 63], [33, 70], [46, 71], [59, 70],
+          [70, 69], [41, 76], [54, 76], [65, 75]
         ];
         var wishes = []; // {name, msg, style, t}
         var pickedStyle = "snow";
-        var pendingSelf = false;
 
         function $(id) { return document.getElementById(id); }
 
@@ -863,7 +853,7 @@
         }
 
         /* ---------- sheets ---------- */
-        var sheets = { write: $("writeSheet"), import: $("importSheet"), view: $("viewSheet"), invite: $("inviteSheet") };
+        var sheets = { write: $("writeSheet"), view: $("viewSheet") };
         function openSheet(name) {
           closeSheets(true);
           $("mask").classList.add("on");
@@ -911,10 +901,9 @@
           return { name: name, msg: msg, style: pickedStyle, t: Date.now() };
         }
 
-        function openWrite(self) {
-          pendingSelf = !!self;
-          $("writeTitle").textContent = self ? "写给自己" : "写一条祝福";
-          $("genBtn").textContent = self ? "挂上我的树" : "挂到树上";
+        function openWrite() {
+          $("writeTitle").textContent = "写一条祝福";
+          $("genBtn").textContent = "挂到树上";
           $("genBtn").disabled = false;
           $("linkBox").classList.remove("on");
           $("writeErr").textContent = "";
@@ -934,7 +923,7 @@
             toast("祝福挂上树啦 · 现在共 " + wishes.length + " 个");
           }).catch(function () {
             btn.disabled = false;
-            btn.textContent = pendingSelf ? "挂上我的树" : "挂到树上";
+            btn.textContent = "挂到树上";
             $("writeErr").textContent = "云端没存上，可能是网络不好。别担心，下面这条备用链接发给树的主人，祝福不会丢。";
             var link = location.href.split("#")[0] + "#w=" + encodeWish(w);
             $("linkText").textContent = link;
@@ -964,27 +953,6 @@
           copyText($("linkText").textContent, "链接复制好啦，发给对方吧");
         });
         $("writeDoneBtn").addEventListener("click", function () { closeSheets(); });
-
-        /* ---------- import flow ---------- */
-        $("importGoBtn").addEventListener("click", function () {
-          var code = extractCode($("impText").value);
-          if (!code) { $("importErr").textContent = "这不像一条祝福链接，把朋友发你的整条链接粘进来试试。"; return; }
-          try {
-            var w = decodeWish(code);
-            $("importErr").textContent = "";
-            $("impText").value = "";
-            closeSheets();
-            hangWish(w, true);
-            cloudPush(w).then(function () {
-              toast("祝福挂上树啦 · 现在共 " + wishes.length + " 个");
-            }).catch(function () {
-              toast("已挂在这台设备上，但云端没存上，这条原始链接先别删");
-            });
-          } catch (e) {
-            $("importErr").textContent = "这条链接读不出来，可能复制的时候缺了一截，重新复制完整的再试试。";
-          }
-        });
-        $("importCancelBtn").addEventListener("click", function () { closeSheets(); });
 
         /* ---------- view flow ---------- */
         function fmtDate(t) {
@@ -1018,23 +986,14 @@
         }
         $("viewCloseBtn").addEventListener("click", function () { closeSheets(); });
 
-        /* ---------- invite flow ---------- */
-        $("inviteCopyBtn").addEventListener("click", function () {
-          copyText($("inviteText").textContent, "邀请的话复制好啦");
-        });
-        $("inviteCloseBtn").addEventListener("click", function () { closeSheets(); });
-
         /* ---------- main buttons ---------- */
-        $("writeBtn").addEventListener("click", function () { openWrite(false); });
-        $("selfBtn").addEventListener("click", function () { openWrite(true); });
-        $("inviteBtn").addEventListener("click", function () { openSheet("invite"); });
-        $("importBtn").addEventListener("click", function () { $("importErr").textContent = ""; openSheet("import"); });
+        $("writeBtn").addEventListener("click", function () { openWrite(); });
 
         /* ---------- snow ---------- */
         (function snow() {
           var box = $("snow");
           if (!box || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-          for (var i = 0; i < 22; i++) {
+          for (var i = 0; i < 34; i++) {
             var f = document.createElement("i");
             var sz = 2 + Math.random() * 3.4;
             f.style.width = f.style.height = sz + "px";

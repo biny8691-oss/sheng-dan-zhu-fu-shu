@@ -483,8 +483,8 @@
       </div>
       <div class="field">
         <label for="wMsg">想说的话</label>
-        <textarea id="wMsg" rows="4" maxlength="200" placeholder="把想说的话藏进挂件里，平安夜再拆开……"></textarea>
-        <div class="count"><span id="wCount">0</span> / 200</div>
+        <textarea id="wMsg" rows="6" maxlength="1000" placeholder="把想说的话藏进挂件里，平安夜再拆开……"></textarea>
+        <div class="count"><span id="wCount">0</span> / 1000</div>
       </div>
       <div class="field">
         <label>挑一个挂件</label>
@@ -586,7 +586,7 @@
           if (!w || typeof w.msg !== "string" || !w.msg) throw new Error("bad wish");
           return {
             name: (typeof w.name === "string" && w.name) ? w.name.slice(0, 20) : "一位朋友",
-            msg: w.msg.slice(0, 300),
+            msg: w.msg.slice(0, 1000),
             style: STYLES.indexOf(w.style) >= 0 ? w.style : "ball",
             t: typeof w.t === "number" ? w.t : 0
           };
@@ -612,7 +612,7 @@
            绝不标 pending——不然云端删掉的祝福会被本地缓存自动补回去复活。 */
         function cleanWish(w) {
           if (!w || typeof w.name !== "string" || !w.name) return null;
-          var msg = typeof w.msg === "string" ? w.msg.slice(0, 300) : "";
+          var msg = typeof w.msg === "string" ? w.msg.slice(0, 1000) : "";
           var clean = {
             name: w.name.slice(0, 20),
             msg: msg,

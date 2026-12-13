@@ -612,10 +612,14 @@
 
         /* ---------- persistence (same-browser storage) ---------- */
         var STORE_KEY = "sheng-dan-zhu-fu-shu:wishes:v1";
-        /* 统一一条祝福的形状：{name, msg, style, t, key}。
+        /* 统一一条祝福的形状：{name, msg, style, t, key, pending?}。
            key 就是存云端用的 wish_key，等于 encodeWish 的结果；
            未解锁时云端只给挂件（没有 msg），这种条目 msg 为空、靠 key 认人，
-           不能因为没 msg 就丢掉，也不能拿它覆盖本地已有的 msg。 */
+           不能因为没 msg 就丢掉，也不能拿它覆盖本地已有的 msg。
+           pending 只标在本地缓存里，意思是“这条还没确认存上云端”：
+           写/导入时先标上，云端写入并确认成功就清掉，失败走备用链接时留着，
+           下次打开页面只重试补传 pending 的条目。已经确认存上云端的条目
+           绝不标 pending——不然云端删掉的祝福会被本地缓存自动补回去复活。 */
         function cleanWish(w) {
           if (!w || typeof w.name !== "string" || !w.name) return null;
           var msg = typeof w.msg === "string" ? w.msg.slice(0, 300) : "";
@@ -627,6 +631,7 @@
           };
           clean.key = (typeof w.key === "string" && w.key) ? w.key : (msg ? encodeWish(clean) : null);
           if (!clean.key) return null;
+          if (w.pending === true && msg) clean.pending = true;
           return clean;
         }
         function wishKey(w) { return (w && w.key) || encodeWish(w); }
@@ -660,14 +665,21 @@
         }
         /* 按 wish_key 合并去重；同一条里有 msg 的版本优先，
            云端未解锁给的无 msg 挂件不会覆盖本地已有的 msg，
-           解锁后云端给的 msg 会补上本地只有挂件的条目。 */
+           解锁后云端给的 msg 会补上本地只有挂件的条目。
+           pending 只有所有版本都标着才保留：只要有一个版本没标
+           （比如云端已经有这条），就说明确认存上了，清掉 pending。 */
         function mergeWishes(base, extra) {
           var byKey = {}, order = [];
           (base || []).concat(extra || []).forEach(function (w) {
             var c = cleanWish(w);
             if (!c) return;
             if (!byKey[c.key]) { byKey[c.key] = c; order.push(c.key); }
-            else if (!byKey[c.key].msg && c.msg) { byKey[c.key] = c; }
+            else {
+              var bothPending = !!(byKey[c.key].pending && c.pending);
+              if (!byKey[c.key].msg && c.msg) { byKey[c.key] = c; }
+              if (bothPending) byKey[c.key].pending = true;
+              else delete byKey[c.key].pending;
+            }
           });
           var out = order.map(function (k) { return byKey[k]; });
           out.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
@@ -709,42 +721,86 @@
             throw new Error("cloud post " + r.status);
           });
         }
-        /* 打开页面时从云端读一次，和本地缓存合并去重。
-           本地有、云端没有的（比如上次云端没存上、或旧链接导入的）
-           顺手一条条补回云端，再读一次确认。 */
+        /* 给本地这条祝福标上/清掉 pending 并存回缓存。
+           标上 = 还没确认存上云端，下次打开要重试补传；
+           清掉 = 云端已经确认有这条，以后云端删了也不许本地补回去。 */
+        function markPending(key, pending) {
+          var found = false;
+          wishes.forEach(function (w) {
+            if (w.key !== key) return;
+            found = true;
+            if (pending && w.msg) w.pending = true;
+            else delete w.pending;
+          });
+          if (found) saveWishes();
+          return found;
+        }
+        /* 云端读成功后以云端为准对账：
+           树上 = 云端条目 + 本地 pending 且云端还没有的条目。
+           本地非 pending、云端已不存在的条目直接去掉（云端删掉的祝福
+           不再显示幽灵数量，也不会被补回去）。
+           同一条云端未解锁只给挂件、本地有 msg 时，保留本地 msg
+           （封存期界面照样不显示内容，解锁后本地能直接读）。 */
+        function reconcileWithCloud(cloudList) {
+          var inCloud = {}, localByKey = {};
+          cloudList.forEach(function (w) { inCloud[w.key] = true; });
+          wishes.forEach(function (w) { localByKey[w.key] = w; });
+          var out = cloudList.map(function (c) {
+            var local = localByKey[c.key];
+            var merged = (local && local.msg && !c.msg) ? cleanWish(local) : cleanWish(c);
+            delete merged.pending; // 云端已经有这条，确认存上了
+            return merged;
+          });
+          wishes.forEach(function (w) {
+            if (!inCloud[w.key] && w.pending && w.msg) out.push(cleanWish(w));
+          });
+          out.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+          wishes = out;
+          saveWishes();
+          renderTree();
+          return wishes;
+        }
+        /* 打开页面时从云端读一次，以云端为准对账（见上）。
+           只有明确标了 pending 的本地条目（上次没确认存上云端的）
+           才顺手一条条补传，再读一次确认，确认到就清掉 pending；
+           非 pending 的本地条目云端没有就是被删了，绝不自动补回。
+           云端读失败时不动本地缓存，树照样显示本地存的。 */
         function cloudLoad() {
           return cloudGet().then(function (cloudList) {
-            wishes = mergeWishes(wishes, cloudList);
-            saveWishes();
-            renderTree();
             var inCloud = {};
             cloudList.forEach(function (w) { inCloud[w.key] = true; });
-            var missing = wishes.filter(function (w) { return w.msg && !inCloud[w.key]; });
-            if (!missing.length) return wishes;
+            var pending = wishes.filter(function (w) { return w.pending && w.msg && !inCloud[w.key]; });
+            reconcileWithCloud(cloudList);
+            if (!pending.length) return wishes;
             var chain = Promise.resolve();
-            missing.forEach(function (w) {
-              chain = chain.then(function () { return cloudPost(w); }).catch(function () { /* 补不上先留本地，下次打开再试 */ });
+            pending.forEach(function (w) {
+              chain = chain.then(function () { return cloudPost(w); }).catch(function () { /* 补不上留着 pending，下次打开再试 */ });
             });
             return chain.then(function () { return cloudGet(); }).then(function (after) {
-              wishes = mergeWishes(wishes, after);
-              saveWishes();
-              renderTree();
-              return wishes;
+              return reconcileWithCloud(after);
             }, function () { return wishes; });
           });
         }
-        /* 把一条祝福存上云端：写入后重新读一次，确认这条真的在云端，
-           确认不到就报错走备用链接，不假装存上了。
+        /* 把一条祝福存上云端：先在本地标 pending，写入后重新读一次，
+           确认这条真的在云端才清掉 pending；确认不到就留着 pending
+           并报错走备用链接，不假装存上了，下次打开还会重试补传。
            每条祝福是独立一行，两位朋友同时写也不会互相覆盖。 */
         function cloudPush(w) {
-          return cloudPost(w).then(function () { return cloudGet(); }).then(function (after) {
-            var k = wishKey(cleanWish(w));
-            var ok = after.some(function (x) { return x.key === k; });
-            if (!ok) throw new Error("cloud verify failed");
-            wishes = mergeWishes(wishes, after);
+          var c = cleanWish(w);
+          if (!c || !c.msg) return Promise.reject(new Error("nothing to post"));
+          if (!markPending(c.key, true)) {
+            c.pending = true;
+            wishes.push(c);
             saveWishes();
             renderTree();
-            return wishes;
+          }
+          return cloudPost(c).then(function () { return cloudGet(); }).then(function (after) {
+            var ok = after.some(function (x) { return x.key === c.key; });
+            if (!ok) throw new Error("cloud verify failed");
+            return reconcileWithCloud(after);
+          }).catch(function (err) {
+            markPending(c.key, true);
+            throw err;
           });
         }
 
@@ -1011,7 +1067,11 @@
             }
             if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
           }
-          cloudLoad().catch(function () { /* 云端读不到时先看本地缓存，不打扰访客 */ });
+          cloudLoad().catch(function () {
+            /* 云端读不到时不清树：本地缓存照样显示，只大白话提醒一句 */
+            renderTree();
+            toast("云端暂时连不上，先看这台设备上存的祝福，网络好了刷新一下");
+          });
         })();
       })();
     </script>
